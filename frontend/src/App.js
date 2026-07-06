@@ -45,7 +45,8 @@ function App() {
   const analyze = async () => {
     try {
       setSubmittedCode(code);
-      const res = await axios.post("https://ai-code-assistant-4oon.onrender.com/api/analyze", {
+      const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5000";
+      const res = await axios.post(`${API_URL}/api/analyze`, {
         code,
         language: "javascript"
       });
@@ -164,8 +165,8 @@ function App() {
           <div className="tab-content">
             {activeTab === 'errors' && (
               <div className="pill-container">
-                {splitByLines(result.errors).length > 0 ? (
-                  splitByLines(result.errors).map((err, i) => (
+                {splitByLines(result.errorMessages).length > 0 ? (
+                  splitByLines(result.errorMessages).map((err, i) => (
                     <div key={i} className="pill pill-error">{err}</div>
                   ))
                 ) : (

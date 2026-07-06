@@ -3,7 +3,7 @@ const mongoose = require("mongoose");
 const CodeHistorySchema = new mongoose.Schema({
   code: String,
   language: String,
-  errors: String,
+  errorMessages: String,
   fixedCode: String,
   suggestions: String,
   createdAt: {

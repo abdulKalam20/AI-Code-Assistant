@@ -52,19 +52,42 @@ IMPORTANT: You must respond in STRICT JSON format matching this schema:
       };
     }
 
-    // 🔥 Save to MongoDB
-    const saved = await CodeHistory.create({
-      code,
-      language,
-      errors: parsed.errors,
-      fixedCode: parsed.fixedCode,
-      suggestions: parsed.suggestions
-    });
+    // 🔥 Save to MongoDB (Optional, ignore if fails)
+    let saved = parsed;
+    try {
+      const dbRecord = await CodeHistory.create({
+        code,
+        language,
+        errorMessages: parsed.errors, // Ensure it's a string
+        fixedCode: parsed.fixedCode,
+        suggestions: parsed.suggestions
+      });
+      saved = dbRecord;
+    } catch (dbError) {
+      console.log("MongoDB Save Error:", dbError.message);
+      // Fallback: send the raw parsed data to frontend so the UI still works
+      saved = {
+        code,
+        language,
+        errorMessages: typeof parsed.errors === 'string' ? parsed.errors : JSON.stringify(parsed.errors),
+        fixedCode: parsed.fixedCode,
+        suggestions: typeof parsed.suggestions === 'string' ? parsed.suggestions : JSON.stringify(parsed.suggestions)
+      };
+    }
 
     res.json(saved);
 
   } catch (error) {
     console.log("AI ERROR:", error.message);
+    
+    if (error.message.includes("429")) {
+      return res.status(429).json({ error: "Rate limit exceeded! You've made too many requests in a short time. Please wait a minute and try again." });
+    }
+    
+    if (error.message.includes("503")) {
+      return res.status(503).json({ error: "The AI model is currently overloaded. Please wait a few seconds and try again." });
+    }
+
     res.status(500).json({ error: "AI failed: " + error.message });
   }
 };
