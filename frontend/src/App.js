@@ -2,6 +2,7 @@ import { useState } from "react";
 import axios from "axios";
 import DiffViewer from "react-diff-viewer-continued";
 import "./App.css";
+import Editor from "@monaco-editor/react";
 
 const LogoIcon = () => (
   <svg width="60" height="60" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" className="title-icon" style={{ verticalAlign: "middle", marginRight: "12px", marginBottom: "8px" }}>
@@ -41,6 +42,7 @@ function App() {
   const [result, setResult] = useState(null);
   const [activeTab, setActiveTab] = useState("errors");
   const [isCopied, setIsCopied] = useState(false);
+  const [language, setLanguage] = useState("python");
 
   const analyze = async () => {
     try {
@@ -48,7 +50,7 @@ function App() {
       const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5000";
       const res = await axios.post(`${API_URL}/api/analyze`, {
         code,
-        language: "javascript"
+        language
       });
 
       setResult(res.data);
@@ -121,22 +123,32 @@ function App() {
       <h1 className="title">
         <LogoIcon /> AI Code Assistant
       </h1>
+{/* INPUT SECTION */}
+<div className="glass-panel input-section">
+  <select
+    className="language-select"
+    value={language}
+    onChange={(e) => setLanguage(e.target.value)}
+  >
+    <option value="python">Python</option>
+    <option value="javascript">JavaScript</option>
+    <option value="java">Java</option>
+    <option value="cpp">C++</option>
+  </select>
 
-      {/* INPUT SECTION */}
-      <div className="glass-panel input-section">
-        <div className="textarea-container">
-          <textarea
-            className="code-input"
-            placeholder="Paste your source code here for analysis..."
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
-            spellCheck="false"
-          />
-        </div>
-        <button className="analyze-button" onClick={analyze}>
-          Analyze Code
-        </button>
-      </div>
+  <Editor
+    height="300px"
+    language={language}
+    theme="vs-dark"
+    value={code}
+    onChange={(value) => setCode(value || "")}
+    options={{ minimap: { enabled: false }, fontSize: 14 }}
+  />
+
+  <button className="analyze-button" onClick={analyze}>
+    Analyze Code
+  </button>
+  </div>
 
       {/* OUTPUT SECTION */}
       {result && (
