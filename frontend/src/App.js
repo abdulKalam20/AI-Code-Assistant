@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState } from "react";
 import axios from "axios";
 import DiffViewer from "react-diff-viewer-continued";
 import "./App.css";
@@ -43,14 +43,6 @@ function App() {
   const [activeTab, setActiveTab] = useState("errors");
   const [isCopied, setIsCopied] = useState(false);
   const [language, setLanguage] = useState("python");
-  const [messages, setMessages] = useState([]);
-  const [chatInput, setChatInput] = useState("");
-  const [chatLoading, setChatLoading] = useState(false);
-  const chatEndRef = useRef(null);
-
-useEffect(() => {
-  chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
-}, [messages, chatLoading]);
 
   const analyze = async () => {
     try {
