@@ -91,3 +91,35 @@ IMPORTANT: You must respond in STRICT JSON format matching this schema:
     res.status(500).json({ error: "AI failed: " + error.message });
   }
 };
+exports.chat = async (req, res) => {
+  try {
+    const { messages, code, language } = req.body;
+    const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+
+    const contents = messages.map((m) => ({
+      role: m.role === "user" ? "user" : "model",
+      parts: [{ text: m.text }],
+    }));
+
+    const response = await ai.models.generateContent({
+      model: "gemini-2.5-flash",
+      contents,
+      config: {
+        systemInstruction: `You are a helpful coding assistant. Reply in the same language the user writes in.
+The user's current ${language} code is:
+${code}
+
+If the user asks to change, fix, convert or improve the code, put the full new code in "updatedCode".
+If they only ask a question, set "updatedCode" to an empty string.
+Respond in STRICT JSON: {"reply": "short explanation", "updatedCode": "full code or empty string"}
+Do NOT use markdown code blocks inside updatedCode.`,
+        responseMimeType: "application/json",
+      },
+    });
+
+    const data = JSON.parse(response.text.trim());
+    res.json(data);
+  } catch (error) {
+    res.status(500).json({ error: "Chat failed: " + error.message });
+  }
+};
